@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0c10">
+<title>Synapse | Помощник мини игры «Снеговик»</title>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/snowman.css">
+</head>
+<body class="site-page" data-site-page="snowman">
+
+<div class="site-ambient" aria-hidden="true">
+  <span class="site-blob site-blob--indigo"></span>
+  <span class="site-blob site-blob--blue"></span>
+  <span class="site-blob site-blob--teal"></span>
+</div>
+
+<div id="siteHeader"></div>
+
+<main class="site-main">
+  <section class="sc-snowman-intro">
+    <div class="sc-snowman-kicker">STALCRAFT: X · мини-игра</div>
+    <h1>Помощник «Снеговик»</h1>
+    <p>Отмечай ячейки — помощник переберёт все допустимые раскладки из 4 золотых кейсов и покажет шанс для каждой закрытой клетки.</p>
+  </section>
+
+  <section class="sc-snowman-board site-glass" aria-label="Игровое поле 5 на 5">
+    <div class="sc-snowman-stats">
+      <div class="sc-snowman-stat"><span>Отмечено</span><strong id="scMarked">0 / 25</strong></div>
+      <div class="sc-snowman-stat"><span>Раскладок</span><strong id="scCombos">—</strong></div>
+      <div class="sc-snowman-stat"><span>Лучший шанс</span><strong id="scBest">—</strong></div>
+    </div>
+
+    <div class="sc-snowman-grid" id="scGrid" role="grid" aria-label="Сетка 5 на 5"></div>
+
+    <div class="sc-snowman-board-foot">
+      <button class="site-btn site-btn--accent" id="scReset" type="button">Сбросить карту</button>
+      <span class="sc-snowman-tip" id="scTip">Нажми на ячейку, чтобы отметить её состояние</span>
+    </div>
+  </section>
+
+  <section class="sc-snowman-legend site-glass" aria-label="Обозначения">
+    <div class="sc-snowman-legend__head">Как читать подсказки</div>
+    <div class="sc-snowman-legend__items">
+      <div class="sc-snowman-legend__item"><span class="sc-snowman-mini is-white tick-white"></span><div><strong>Белое · вокруг белое</strong><small>Соседи по сторонам — без золота</small></div></div>
+      <div class="sc-snowman-legend__item"><span class="sc-snowman-mini is-white tick-gold"></span><div><strong>Белое · рядом золото</strong><small>Хотя бы один сосед — золото</small></div></div>
+      <div class="sc-snowman-legend__item"><span class="sc-snowman-mini is-gold tick-white"></span><div><strong>Золото · рядом белое</strong><small>Это золото, соседей-золота нет</small></div></div>
+      <div class="sc-snowman-legend__item"><span class="sc-snowman-mini is-gold tick-gold"></span><div><strong>Золото · рядом золото</strong><small>Это золото и минимум одно рядом</small></div></div>
+    </div>
+  </section>
+</main>
+
+<div id="siteFooter"></div>
+<div class="site-toasts" aria-live="polite"></div>
+
+<div class="sc-snowman-modal" id="scModal" hidden>
+  <div class="sc-snowman-backdrop" data-sc-close="1"></div>
+  <section class="sc-snowman-dialog site-glass" role="dialog" aria-modal="true" aria-labelledby="scModalTitle">
+    <header class="sc-snowman-dialog__head">
+      <h2 id="scModalTitle">Состояние ячейки <span id="scCellNumber">#1</span></h2>
+      <button class="sc-snowman-close" type="button" data-sc-close="1" aria-label="Закрыть">×</button>
+    </header>
+    <div class="sc-snowman-options" id="scOptions"></div>
+    <div class="sc-snowman-dialog__foot">
+      <button class="site-btn site-btn--danger" id="scClearCell" type="button">Очистить ячейку</button>
+      <button class="site-btn" type="button" data-sc-close="1">Отмена</button>
+    </div>
+  </section>
+</div>
+
+<script src="assets/site.js"></script>
+<script src="assets/snowman.js"></script>
+</body>
+</html>

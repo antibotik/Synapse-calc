@@ -1,0 +1,126 @@
+/* ============================================================
+   Synapse · Помощник мини-игры «Снеговик»
+   Все классы изолированы префиксом sc-snowman-
+   ============================================================ */
+.sc-snowman-intro{padding:18px 0 26px}
+.sc-snowman-kicker{font-size:11px;font-weight:650;letter-spacing:.16em;text-transform:uppercase;color:#a5b4fc;margin-bottom:10px}
+.sc-snowman-intro h1{margin:0;font-size:clamp(26px,4.5vw,40px);font-weight:650;letter-spacing:-.02em;line-height:1.15}
+.sc-snowman-intro p{margin:12px 0 0;max-width:720px;color:var(--syn-muted);font-size:13.5px;line-height:1.7}
+
+/* ---------- Board ---------- */
+.sc-snowman-board{padding:22px;border-radius:var(--syn-radius-window)}
+.sc-snowman-stats{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:20px}
+.sc-snowman-stat{
+  display:flex;flex-direction:column;align-items:center;gap:4px;min-width:124px;
+  padding:9px 16px;border-radius:11px;
+  background:rgba(255,255,255,.04);border:1px solid var(--syn-stroke);
+}
+.sc-snowman-stat span{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--syn-muted)}
+.sc-snowman-stat strong{font-size:15px;font-weight:650;font-variant-numeric:tabular-nums}
+.sc-snowman-stat:nth-child(3) strong{color:#a5b4fc}
+
+.sc-snowman-grid{
+  display:grid;grid-template-columns:repeat(5,1fr);gap:8px;
+  width:100%;max-width:540px;margin:0 auto;
+}
+.sc-snowman-cell{
+  position:relative;aspect-ratio:1/1;min-width:0;
+  display:grid;place-items:center;overflow:hidden;
+  border-radius:12px;padding:0;
+  border:1px solid var(--syn-stroke);border-top-color:var(--syn-stroke-top);
+  background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.025)),rgba(19,21,29,.74);
+  box-shadow:var(--syn-inset),0 6px 22px rgba(0,0,0,.18);
+  color:var(--syn-muted);
+  font-size:clamp(11px,2.6vw,15px);font-weight:650;font-variant-numeric:tabular-nums;
+  transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease,background .18s ease;
+}
+.sc-snowman-cell:hover{transform:translateY(-2px);border-color:rgba(129,140,248,.45);box-shadow:var(--syn-inset),0 10px 24px rgba(0,0,0,.3),0 0 18px rgba(79,70,229,.14)}
+.sc-snowman-cell:active{transform:scale(.97)}
+.sc-snowman-cell:focus-visible{outline:2px solid #a5b4fc;outline-offset:2px}
+.sc-snowman-cell-value{position:relative;z-index:2;pointer-events:none}
+.sc-snowman-cell.is-neutral .sc-snowman-cell-value{color:var(--syn-quiet);font-size:11px}
+
+.sc-snowman-cell.is-white,.sc-snowman-mini.is-white{
+  background:linear-gradient(145deg,#f8fafc,#cbd5e1);
+  color:#111827;border-color:rgba(255,255,255,.5);
+}
+.sc-snowman-cell.is-gold,.sc-snowman-mini.is-gold{
+  background:linear-gradient(145deg,#fde68a,#d97706);
+  color:#3b2503;border-color:rgba(253,230,138,.7);
+  box-shadow:var(--syn-inset),0 0 20px rgba(251,191,36,.24);
+}
+.sc-snowman-cell.tick-white,.sc-snowman-mini.tick-white{--sc-tick:rgba(255,255,255,.95)}
+.sc-snowman-cell.tick-gold,.sc-snowman-mini.tick-gold{--sc-tick:rgba(217,119,6,.92)}
+.sc-snowman-cell.is-gold.tick-gold,.sc-snowman-mini.is-gold.tick-gold{--sc-tick:rgba(69,39,0,.78)}
+
+.sc-snowman-cell::before,.sc-snowman-mini::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:.9;
+  background:
+    repeating-linear-gradient(45deg,var(--sc-tick) 0 2px,transparent 2px 7px) top left/100% 5px no-repeat,
+    repeating-linear-gradient(-45deg,var(--sc-tick) 0 2px,transparent 2px 7px) bottom left/100% 5px no-repeat,
+    repeating-linear-gradient(45deg,var(--sc-tick) 0 2px,transparent 2px 7px) top left/5px 100% no-repeat,
+    repeating-linear-gradient(-45deg,var(--sc-tick) 0 2px,transparent 2px 7px) top right/5px 100% no-repeat;
+}
+.sc-snowman-cell.is-best{
+  border-color:var(--syn-gold);
+  box-shadow:var(--syn-inset),0 0 0 2px rgba(251,191,36,.55),0 0 26px rgba(251,191,36,.38);
+}
+.sc-snowman-cell.is-best::after{
+  content:"";position:absolute;inset:4px;border-radius:8px;border:1px solid rgba(251,191,36,.5);pointer-events:none;z-index:1;
+}
+
+.sc-snowman-board-foot{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:20px}
+.sc-snowman-tip{font-size:11.5px;color:var(--syn-muted)}
+.sc-snowman-tip.is-error{color:#fca5a5}
+
+/* ---------- Legend ---------- */
+.sc-snowman-legend{margin-top:16px;padding:20px 22px;border-radius:var(--syn-radius-window)}
+.sc-snowman-legend__head{font-size:12px;font-weight:650;color:var(--syn-muted);margin-bottom:14px}
+.sc-snowman-legend__items{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.sc-snowman-legend__item{display:flex;align-items:center;gap:12px}
+.sc-snowman-legend__item strong{display:block;font-size:12px;font-weight:650}
+.sc-snowman-legend__item small{display:block;margin-top:3px;font-size:10.5px;color:var(--syn-muted);line-height:1.45}
+.sc-snowman-mini{position:relative;flex:none;width:34px;height:34px;border-radius:9px;border:1px solid var(--syn-stroke);overflow:hidden}
+
+/* ---------- Modal ---------- */
+.sc-snowman-modal{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:16px}
+.sc-snowman-backdrop{position:absolute;inset:0;background:rgba(4,5,9,.84);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.sc-snowman-dialog{
+  position:relative;width:min(430px,100%);max-height:calc(100vh - 32px);overflow-y:auto;
+  border-radius:18px;box-shadow:0 30px 90px rgba(0,0,0,.55),var(--syn-inset);
+  animation:sc-dialog-in .3s cubic-bezier(.16,1,.3,1);
+}
+@keyframes sc-dialog-in{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+.sc-snowman-dialog__head{display:flex;align-items:center;gap:12px;padding:18px 20px 12px}
+.sc-snowman-dialog__head h2{margin:0;font-size:16px;font-weight:650}
+.sc-snowman-dialog__head h2 span{color:var(--syn-muted);font-weight:500}
+.sc-snowman-close{
+  margin-left:auto;width:30px;height:30px;border-radius:9px;
+  background:rgba(255,255,255,.05);border:1px solid var(--syn-stroke);
+  color:var(--syn-muted);font-size:20px;line-height:1;transition:.2s;
+}
+.sc-snowman-close:hover{color:#fca5a5;border-color:rgba(248,113,113,.35);background:rgba(248,113,113,.1)}
+.sc-snowman-options{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:4px 20px 18px}
+.sc-snowman-option{
+  display:flex;align-items:center;gap:10px;text-align:left;
+  padding:10px;border-radius:11px;
+  background:rgba(255,255,255,.035);border:1px solid var(--syn-stroke);
+  color:var(--syn-text);transition:.2s;
+}
+.sc-snowman-option:hover{background:rgba(255,255,255,.09);border-color:rgba(129,140,248,.45);transform:translateY(-2px)}
+.sc-snowman-option.is-current{border-color:rgba(129,140,248,.7);box-shadow:0 0 16px rgba(79,70,229,.2)}
+.sc-snowman-option strong{display:block;font-size:11.5px;font-weight:650;line-height:1.3}
+.sc-snowman-option small{display:block;margin-top:3px;font-size:9.5px;color:var(--syn-muted);line-height:1.35}
+.sc-snowman-dialog__foot{display:flex;justify-content:flex-end;gap:9px;padding:14px 20px 18px;border-top:1px solid rgba(255,255,255,.06)}
+
+@media(max-width:560px){
+  .sc-snowman-board{padding:14px}
+  .sc-snowman-grid{gap:6px}
+  .sc-snowman-cell{border-radius:9px}
+  .sc-snowman-stat{min-width:calc(33.333% - 8px);padding:8px}
+  .sc-snowman-stat span{font-size:8.5px}
+  .sc-snowman-stat strong{font-size:13px}
+  .sc-snowman-options{grid-template-columns:1fr}
+  .sc-snowman-dialog__foot{flex-wrap:wrap}
+  .sc-snowman-dialog__foot .site-btn{flex:1}
+}
