@@ -19,13 +19,15 @@
   var PAGES = [
     { key: 'home',       href: 'index.html',             label: 'Главная' },
     { key: 'calculator', href: 'synapse-calculator.html', label: 'Калькулятор' },
-    { key: 'snowman',    href: 'snowman.html',            label: 'Снеговик' }
+    { key: 'snowman',    href: 'snowman.html',            label: 'Снеговик' },
+    { key: 'riddles',    href: 'riddles.html',            label: 'Загадки' }
   ];
 
   var TITLES = {
     home: 'Инструменты',
     calculator: 'Калькулятор скупки',
-    snowman: 'Помощник Снеговика'
+    snowman: 'Помощник Снеговика',
+    riddles: 'Загадки Снеговика'
   };
 
   var DISCORD_ICON =

@@ -173,6 +173,7 @@ a{color:inherit;text-decoration:none}
 .site-card:hover{transform:translateY(-3px);border-color:rgba(129,140,248,.4);box-shadow:var(--syn-inset),0 18px 44px rgba(0,0,0,.35),0 0 28px rgba(79,70,229,.14)}
 .site-card__icon{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:24px;background:rgba(79,70,229,.18);border:1px solid rgba(129,140,248,.3);margin-bottom:16px}
 .site-card--teal .site-card__icon{background:rgba(13,148,136,.18);border-color:rgba(45,212,191,.3)}
+.site-card--gold .site-card__icon{background:rgba(251,191,36,.14);border-color:rgba(251,191,36,.32)}
 .site-card h2{margin:0 0 8px;font-size:17px;font-weight:650}
 .site-card p{margin:0;color:var(--syn-muted);font-size:12.5px;line-height:1.6}
 .site-card__more{display:inline-block;margin-top:16px;font-size:12px;font-weight:600;color:#a5b4fc}

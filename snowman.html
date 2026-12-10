@@ -22,17 +22,22 @@
   <section class="sc-snowman-intro">
     <div class="sc-snowman-kicker">STALCRAFT: X · мини-игра</div>
     <h1>Помощник «Снеговик»</h1>
-    <p>Отмечай ячейки — помощник переберёт все допустимые раскладки из 4 золотых кейсов и покажет шанс для каждой закрытой клетки.</p>
+    <p>Поле 5×6: отмечай ячейки — помощник переберёт все допустимые раскладки из 4 золотых кейсов, покажет шанс для каждой закрытой клетки и подскажет лучший ход. Сразу на старте видны лучший ход и тактические ходы.</p>
   </section>
 
-  <section class="sc-snowman-board site-glass" aria-label="Игровое поле 5 на 5">
+  <section class="sc-snowman-board site-glass" aria-label="Игровое поле 5 на 6">
     <div class="sc-snowman-stats">
-      <div class="sc-snowman-stat"><span>Отмечено</span><strong id="scMarked">0 / 25</strong></div>
+      <div class="sc-snowman-stat"><span>Отмечено</span><strong id="scMarked">0 / 30</strong></div>
       <div class="sc-snowman-stat"><span>Раскладок</span><strong id="scCombos">—</strong></div>
-      <div class="sc-snowman-stat"><span>Лучший шанс</span><strong id="scBest">—</strong></div>
+      <div class="sc-snowman-stat"><span>Лучший ход</span><strong id="scBest">—</strong></div>
     </div>
 
-    <div class="sc-snowman-grid" id="scGrid" role="grid" aria-label="Сетка 5 на 5"></div>
+    <div class="sc-snowman-grid" id="scGrid" role="grid" aria-label="Сетка 5 на 6"></div>
+
+    <div class="sc-snowman-tactics" id="scTactics">
+      <div class="sc-snowman-tactics__head">Тактические ходы на старте <span>открывай по порядку</span></div>
+      <div class="sc-snowman-tactics__list" id="scTacticsList"></div>
+    </div>
 
     <div class="sc-snowman-board-foot">
       <button class="site-btn site-btn--accent" id="scReset" type="button">Сбросить карту</button>

@@ -1,13 +1,15 @@
 /* ============================================================
    Synapse · Помощник мини-игры «Снеговик»
-   Логика 5×5, 4 золотых кейса, DFS-перебор раскладок.
+   Логика 5×6 (5 рядов, 6 столбцов), 4 золотых кейса, DFS-перебор раскладок.
    ============================================================ */
 (function () {
   'use strict';
 
-  var SIZE = 5;
-  var CELLS = SIZE * SIZE;
+  var ROWS = 5;
+  var COLS = 6;
+  var CELLS = ROWS * COLS;
   var GOLDS = 4;
+  var TACTIC_MOVES = 6;
 
   var STATES = [
     { gold: false, adjacent: false, tile: 'is-white tick-white', title: 'Белое · вокруг белое', hint: 'соседи без золота' },
@@ -19,9 +21,11 @@
   var marks = new Array(CELLS).fill(null);
   var chances = new Array(CELLS).fill(0);
   var best = -1;
+  var bestCell = -1;
   var layouts = 0;
   var currentCell = null;
   var contradictionShown = false;
+  var tacticsCells = [];
 
   var grid = document.getElementById('scGrid');
   var modal = document.getElementById('scModal');
@@ -30,13 +34,15 @@
   var combosEl = document.getElementById('scCombos');
   var bestEl = document.getElementById('scBest');
   var tipEl = document.getElementById('scTip');
+  var tacticsEl = document.getElementById('scTactics');
+  var tacticsListEl = document.getElementById('scTacticsList');
 
   function neighborsOf(index) {
-    var r = Math.floor(index / SIZE), c = index % SIZE, out = [];
-    if (r > 0) out.push(index - SIZE);
-    if (r < SIZE - 1) out.push(index + SIZE);
+    var r = Math.floor(index / COLS), c = index % COLS, out = [];
+    if (r > 0) out.push(index - COLS);
+    if (r < ROWS - 1) out.push(index + COLS);
     if (c > 0) out.push(index - 1);
-    if (c < SIZE - 1) out.push(index + 1);
+    if (c < COLS - 1) out.push(index + 1);
     return out;
   }
   var NEIGHBORS = [];
@@ -91,6 +97,82 @@
     return { total: total, counts: counts };
   }
 
+  /* ---------- Выбор лучшего хода ---------- */
+  function cellNo(index) { return '№' + (index + 1); }
+
+  function plural(n, one, few, many) {
+    var d10 = n % 10, d100 = n % 100;
+    if (d10 === 1 && d100 !== 11) return one;
+    if (d10 >= 2 && d10 <= 4 && (d100 < 10 || d100 >= 20)) return few;
+    return many;
+  }
+
+  // Сколько ещё неизвестных клеток «откроет» ход: если клетка белая,
+  // все её соседи-кандидаты перестают быть возможным золотом.
+  function openScore(index) {
+    var ns = NEIGHBORS[index], n = 0;
+    for (var i = 0; i < ns.length; i++) {
+      if (!marks[ns[i]] && chances[ns[i]] > 0) n++;
+    }
+    return n;
+  }
+
+  // Расстояние до центра поля (для разрешения равенств).
+  function distanceToCenter(index) {
+    var midR = (ROWS - 1) / 2, midC = (COLS - 1) / 2;
+    return Math.abs(Math.floor(index / COLS) - midR) + Math.abs(index % COLS - midC);
+  }
+
+  // Среди клеток с максимальным шансом выбираем ту, что открывает
+  // больше всего; при равенстве — ближе к центру.
+  function pickBestMove() {
+    var pool = [], c;
+    for (c = 0; c < CELLS; c++) {
+      if (!marks[c] && chances[c] >= best - 1e-9) pool.push(c);
+    }
+    pool.sort(function (a, b) {
+      var oa = openScore(a), ob = openScore(b);
+      if (oa !== ob) return ob - oa;
+      var da = distanceToCenter(a), db = distanceToCenter(b);
+      if (da !== db) return da - db;
+      return a - b;
+    });
+    return pool.length ? pool[0] : -1;
+  }
+
+  // Порядок вскрытия на старте: больше соседей = больше информации,
+  // при равенстве — ближе к центру.
+  function openingRank() {
+    var all = [];
+    for (var i = 0; i < CELLS; i++) all.push(i);
+    all.sort(function (a, b) {
+      var na = NEIGHBORS[a].length, nb = NEIGHBORS[b].length;
+      if (na !== nb) return nb - na;
+      var da = distanceToCenter(a), db = distanceToCenter(b);
+      if (da !== db) return da - db;
+      return a - b;
+    });
+    return all;
+  }
+
+  function renderTactics(list) {
+    tacticsCells = list ? list.slice(0, TACTIC_MOVES) : [];
+    if (!tacticsEl) return;
+    if (!tacticsCells.length) {
+      tacticsEl.hidden = true;
+      return;
+    }
+    tacticsEl.hidden = false;
+    var pct = Math.round(GOLDS / CELLS * 100);
+    tacticsListEl.innerHTML = tacticsCells.map(function (idx, pos) {
+      var n = NEIGHBORS[idx].length;
+      return '<span class="sc-snowman-tactic' + (pos === 0 ? ' is-first' : '') + '">' +
+          '<b>' + (pos + 1) + '</b>' + cellNo(idx) +
+          '<small>' + plural(n, 'сосед', 'соседа', 'соседей') + ' · ' + pct + '%</small>' +
+        '</span>';
+    }).join('');
+  }
+
   /* ---------- Пересчёт и отрисовка ---------- */
   function recalc() {
     var markedCount = 0;
@@ -99,14 +181,21 @@
 
     chances = new Array(CELLS).fill(0);
     best = -1;
+    bestCell = -1;
     layouts = 0;
 
     if (markedCount === 0) {
+      var opening = openingRank();
+      var startChance = GOLDS / CELLS * 100;
+      best = startChance;
+      bestCell = opening[0];
       combosEl.textContent = '—';
-      bestEl.textContent = '—';
-      tipEl.textContent = 'Нажми на ячейку, чтобы отметить её состояние';
+      bestEl.textContent = cellNo(bestCell) + ' · ' + Math.round(startChance) + '%';
+      tipEl.textContent = 'На старте все клетки равновероятны (' + Math.round(startChance) + '% золота). ' +
+        'Начинай с центра: у центральных клеток больше соседей, поэтому ход даст максимум информации.';
       tipEl.classList.remove('is-error');
       contradictionShown = false;
+      renderTactics(opening);
       render();
       return;
     }
@@ -123,13 +212,14 @@
         window.SynapseUI.toast('Противоречивые отметки — раскладок не найдено', 'error');
       }
       contradictionShown = true;
+      renderTactics(null);
       render();
       return;
     }
 
+    renderTactics(null);
     contradictionShown = false;
     tipEl.classList.remove('is-error');
-    tipEl.textContent = 'Золотая рамка — клетки с максимальным шансом';
     combosEl.textContent = String(layouts);
 
     var maxChance = -1;
@@ -138,11 +228,27 @@
       chances[c] = result.counts[c] / layouts * 100;
       if (chances[c] > maxChance) maxChance = chances[c];
     }
+
+    var openCells = CELLS - markedCount;
     if (maxChance > 0) {
       best = maxChance;
-      bestEl.textContent = Math.round(maxChance) + '%';
+      bestCell = pickBestMove();
+      var opens = bestCell >= 0 ? openScore(bestCell) : 0;
+      var chancePct = Math.round(maxChance);
+      bestEl.textContent = cellNo(bestCell) + ' · ' + chancePct + '%';
+      if (chancePct >= 100) {
+        tipEl.textContent = 'Лучший ход — клетка ' + cellNo(bestCell) + ': по всем раскладкам это золото. Открывайте её.';
+      } else {
+        tipEl.textContent = 'Лучший ход — клетка ' + cellNo(bestCell) + ': шанс золота ' + chancePct + '%. ' +
+          (opens > 0
+            ? 'Если она белая, вокруг исключатся до ' + opens + ' ' + plural(opens, 'клетки', 'клеток', 'клеток') + ' — больше всего на поле.'
+            : 'Соседние клетки уже отмечены.');
+      }
     } else {
       bestEl.textContent = '—';
+      tipEl.textContent = openCells > 0
+        ? 'Все оставшиеся клетки равновероятны — открывайте любую.'
+        : 'Все ячейки отмечены — карта заполнена.';
     }
     render();
   }
@@ -156,6 +262,12 @@
       var mark = marks[idx];
       var cls = 'sc-snowman-cell';
       var label = 'Ячейка ' + (idx + 1);
+      var isBest = !mark && idx === bestCell;
+      // остальные клетки с тем же максимальным шансом (или тактические на старте) подсвечиваем мягче
+      var isTop = !mark && !isBest && (
+        (hasMarks && best > 0 && chances[idx] >= best - 1e-9) ||
+        (!hasMarks && tacticsCells.indexOf(idx) !== -1)
+      );
 
       if (mark) {
         var state = STATES.find(function (s) { return s.gold === mark.gold && s.adjacent === mark.adjacent; });
@@ -165,10 +277,17 @@
         cell.innerHTML = '<span class="sc-snowman-cell-value"></span>';
       } else {
         cls += ' is-neutral';
+        if (isBest) cls += ' is-best';
+        else if (isTop) cls += ' is-top';
         if (hasMarks) {
-          if (best > 0 && Math.abs(chances[idx] - best) < 1e-9) cls += ' is-best';
-          cell.innerHTML = '<span class="sc-snowman-cell-value">' + Math.round(chances[idx]) + '%</span>';
-          label += ': шанс ' + Math.round(chances[idx]) + '%';
+          label += ': шанс ' + Math.round(chances[idx]) + '%' + (isBest ? ' — лучший ход' : '');
+          cell.innerHTML = '<span class="sc-snowman-cell-value">' + Math.round(chances[idx]) + '%</span>' +
+            (isBest ? '<span class="sc-snowman-best-mark" aria-hidden="true">★</span>' : '');
+        } else if (bestCell >= 0) {
+          label += ': шанс ' + Math.round(best) + '%' +
+            (isBest ? ' — лучший стартовый ход' : (isTop ? ' — тактический ход' : ''));
+          cell.innerHTML = '<span class="sc-snowman-cell-value">' + Math.round(best) + '%</span>' +
+            (isBest ? '<span class="sc-snowman-best-mark" aria-hidden="true">★</span>' : '');
         } else {
           cell.innerHTML = '<span class="sc-snowman-cell-value"></span>';
         }
